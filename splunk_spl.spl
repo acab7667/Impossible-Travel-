@@ -1,0 +1,21 @@
+`comment("============================================================================")`
+`comment("Splunk (SPL) - Pengesanan Impossible Travel (MITRE ATT&CK T1078)")`
+`comment("Suaikan index dan nama medan mengikut sumber log organisasi anda.")`
+`comment("============================================================================")`
+
+index=auth status=success earliest=-2h
+| search NOT src_ip IN ("203.0.113.10", "198.51.100.25")
+| iplocation src_ip
+| where isnotnull(Country) AND isnotnull(lat) AND isnotnull(lon)
+| sort 0 user _time
+| streamstats current=f last(_time) as prev_time last(Country) as prev_country last(City) as prev_city last(src_ip) as prev_ip last(lat) as prev_lat last(lon) as prev_lon by user
+| where isnotnull(prev_country) AND Country != prev_country
+| eval beza_jam = round((_time - prev_time) / 3600, 2)
+| where beza_jam > 0 AND beza_jam <= 2
+| eval dlat = (lat - prev_lat) * 0.0174532925, dlon = (lon - prev_lon) * 0.0174532925
+| eval a = pow(sin(dlat/2),2) + cos(prev_lat*0.0174532925)*cos(lat*0.0174532925)*pow(sin(dlon/2),2)
+| eval jarak_km = round(6371 * 2 * asin(sqrt(a)), 1)
+| eval kelajuan_kmj = round(jarak_km / beza_jam, 1)
+| where jarak_km >= 500 AND kelajuan_kmj >= 800
+| table user prev_time prev_city prev_country prev_ip _time City Country src_ip jarak_km beza_jam kelajuan_kmj user_agent
+| sort - kelajuan_kmj

@@ -1,0 +1,88 @@
+[
+  {
+    "scenario": "TRUE_POSITIVE_IMPOSSIBLE_TRAVEL",
+    "description": "Log masuk sah di Kuala Lumpur diikuti log masuk mencurigakan dari Frankfurt 22 minit kemudian menggunakan peranti tidak terurus.",
+    "events": [
+      {
+        "TimeGenerated": "2026-11-27T09:10:00+08:00",
+        "UserPrincipalName": "amir.hakim@contohcorp.my",
+        "ResultType": 0,
+        "IPAddress": "175.139.20.45",
+        "ASN": "AS4788 TM Net",
+        "LocationDetails": {
+          "city": "Kuala Lumpur",
+          "countryOrRegion": "MY",
+          "geoCoordinates": { "latitude": 3.139, "longitude": 101.6869 }
+        },
+        "DeviceDetail": {
+          "isManaged": true,
+          "operatingSystem": "Windows 11",
+          "browser": "Edge 131"
+        },
+        "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0",
+        "AuthenticationRequirement": "multiFactorAuthentication"
+      },
+      {
+        "TimeGenerated": "2026-11-27T09:32:00+08:00",
+        "UserPrincipalName": "amir.hakim@contohcorp.my",
+        "ResultType": 0,
+        "IPAddress": "185.220.101.34",
+        "ASN": "AS205100 Unknown Hosting / Exit Node",
+        "LocationDetails": {
+          "city": "Frankfurt",
+          "countryOrRegion": "DE",
+          "geoCoordinates": { "latitude": 50.1109, "longitude": 8.6821 }
+        },
+        "DeviceDetail": {
+          "isManaged": false,
+          "operatingSystem": "Linux",
+          "browser": "Chrome 120"
+        },
+        "UserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0",
+        "AuthenticationRequirement": "singleFactorAuthentication (Stolen Session Token)"
+      }
+    ]
+  },
+  {
+    "scenario": "FALSE_POSITIVE_CORPORATE_VPN",
+    "description": "Pengguna bertukar daripada internet rumah di Petaling Jaya kepada gerbang VPN korporat di Singapura pada peranti terurus yang sama.",
+    "events": [
+      {
+        "TimeGenerated": "2026-11-27T10:00:00+08:00",
+        "UserPrincipalName": "nurul.aina@contohcorp.my",
+        "ResultType": 0,
+        "IPAddress": "115.132.44.12",
+        "ASN": "AS4788 TM Net",
+        "LocationDetails": {
+          "city": "Petaling Jaya",
+          "countryOrRegion": "MY",
+          "geoCoordinates": { "latitude": 3.1073, "longitude": 101.6067 }
+        },
+        "DeviceDetail": {
+          "isManaged": true,
+          "operatingSystem": "macOS 15",
+          "browser": "Chrome 131"
+        },
+        "UserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) Chrome/131.0"
+      },
+      {
+        "TimeGenerated": "2026-11-27T10:12:00+08:00",
+        "UserPrincipalName": "nurul.aina@contohcorp.my",
+        "ResultType": 0,
+        "IPAddress": "203.0.113.10",
+        "ASN": "AS64512 ContohCorp-VPN-SG",
+        "LocationDetails": {
+          "city": "Singapore",
+          "countryOrRegion": "SG",
+          "geoCoordinates": { "latitude": 1.3521, "longitude": 103.8198 }
+        },
+        "DeviceDetail": {
+          "isManaged": true,
+          "operatingSystem": "macOS 15",
+          "browser": "Chrome 131"
+        },
+        "UserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) Chrome/131.0"
+      }
+    ]
+  }
+]

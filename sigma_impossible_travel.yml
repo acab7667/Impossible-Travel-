@@ -1,0 +1,34 @@
+title: Impossible Travel Sign-In Activity (Multi-Country Short Window)
+id: 9b4d7c1e-3f2a-4c88-9c52-8e1a4b7d2011
+status: experimental
+description: >
+  Mengesan akaun pengguna yang berjaya log masuk daripada dua negara berbeza dalam tempoh masa singkat
+  yang secara fizikal mustahil untuk perjalanan biasa (Impossible Travel).
+references:
+  - https://attack.mitre.org/techniques/T1078/
+author: SOC Detection Engineering Kit
+date: 2026-11-27
+tags:
+  - attack.initial_access
+  - attack.defense_evasion
+  - attack.persistence
+  - attack.privilege_escalation
+  - attack.t1078
+logsource:
+  category: authentication
+  service: signinlogs
+detection:
+  selection:
+    event.outcome: 'success'
+  filter_known_vpn:
+    source.as.organization.name|contains:
+      - 'Apple iCloud Private Relay'
+      - 'Zscaler'
+      - 'Corporate-VPN-Placeholder'
+  condition: selection and not filter_known_vpn | count(source.geo.country_iso_code) by user.name >= 2
+  timeframe: 2h
+falsepositives:
+  - Penggunaan VPN korporat atau proksi SASE
+  - Pengguna dalam perayauan data antarabangsa (telco roaming)
+  - Ciri privasi seperti Apple iCloud Private Relay
+level: high

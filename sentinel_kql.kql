@@ -1,0 +1,53 @@
+// ============================================================================
+// Microsoft Sentinel (KQL) - Pengesanan Impossible Travel (MITRE ATT&CK T1078)
+// Sumber Log: Entra ID SigninLogs
+// ============================================================================
+
+let TempohMasa = 2h;
+let JarakMinimumKm = 500.0;
+let KelajuanMaksKmJ = 800.0;
+
+// Masukkan julat IP pejabat / VPN korporat yang sah untuk penalaan
+let SenaraiPutihIP = dynamic([
+    "203.0.113.10", // Contoh VPN Pejabat HQ
+    "198.51.100.25" // Contoh Gerbang SASE
+]);
+
+let LogBerjaya = SigninLogs
+| where TimeGenerated > ago(TempohMasa)
+| where ResultType == 0
+| where IPAddress !in (SenaraiPutihIP)
+| extend
+    Negara = tostring(LocationDetails.countryOrRegion),
+    Bandar = tostring(LocationDetails.city),
+    Lat = todouble(LocationDetails.geoCoordinates.latitude),
+    Lon = todouble(LocationDetails.geoCoordinates.longitude),
+    Peranti = tostring(DeviceDetail.operatingSystem),
+    Pelayar = tostring(DeviceDetail.browser)
+| where isnotnull(Lat) and isnotnull(Lon) and isnotempty(Negara)
+| project TimeGenerated, UserPrincipalName, IPAddress, Negara, Bandar, Lat, Lon, Peranti, Pelayar, UserAgent;
+
+LogBerjaya
+| join kind=inner (LogBerjaya) on UserPrincipalName
+| where TimeGenerated1 > TimeGenerated
+| where Negara != Negara1
+| extend
+    JarakKm = round(geo_distance_2points(Lon, Lat, Lon1, Lat1) / 1000.0, 1),
+    BezaJam = round(datetime_diff('second', TimeGenerated1, TimeGenerated) / 3600.0, 2)
+| where BezaJam > 0 and JarakKm >= JarakMinimumKm
+| extend KelajuanKmJ = round(JarakKm / BezaJam, 1)
+| where KelajuanKmJ >= KelajuanMaksKmJ
+| project
+    UserPrincipalName,
+    Masa1 = TimeGenerated,
+    Lokasi1 = strcat(Bandar, ", ", Negara),
+    IP1 = IPAddress,
+    Masa2 = TimeGenerated1,
+    Lokasi2 = strcat(Bandar1, ", ", Negara1),
+    IP2 = IPAddress1,
+    JarakKm,
+    BezaJam,
+    KelajuanKmJ,
+    Peranti2 = Peranti,
+    UserAgent2 = UserAgent
+| sort by KelajuanKmJ desc
